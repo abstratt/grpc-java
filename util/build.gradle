@@ -49,10 +49,13 @@ dependencies {
 
 animalsniffer {
     // Don't check sourceSets.jmh
-    sourceSets = [
-        sourceSets.main,
-        sourceSets.test
-    ]
+    // The animalsniffer extension's `sourceSets` is now a lazy ListProperty: assign via .set(...)
+    // (Groovy DSL has no assignment overload), and qualify the RHS with `project.sourceSets` so it
+    // resolves to the project's SourceSetContainer rather than the extension's own `sourceSets`.
+    sourceSets.set([
+        project.sourceSets.main,
+        project.sourceSets.test
+    ])
 }
 
 tasks.named("javadoc").configure {
