@@ -66,10 +66,14 @@ tasks.named("jar").configure {
 
 animalsniffer {
     // Don't check sourceSets.jmh
-    sourceSets = [
-        sourceSets.main,
-        sourceSets.test
-    ]
+    // CodeQualityExtension.sourceSets is now a ListProperty<SourceSet> (Groovy has no
+    // assignment overload, so use .set(...)). Qualify the project's source sets with
+    // project.sourceSets so they don't resolve against the extension's own ListProperty
+    // via closure delegation.
+    sourceSets.set([
+        project.sourceSets.main,
+        project.sourceSets.test
+    ])
 }
 
 components.java.withVariantsFromConfiguration(configurations.testFixturesApiElements) { skip() }
