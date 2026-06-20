@@ -62,7 +62,10 @@ dependencies {
             project(':grpc-testing-proto'),
             project(':grpc-testing'),
             libraries.truth
-    shadow project(':grpc-netty').configurations.runtimeClasspath.allDependencies.matching {
+    // Gradle 9 removed the Project-delegating accessors on ProjectDependency, so
+    // project(':grpc-netty').configurations no longer resolves. Reach the Project via
+    // rootProject.project(...) to read its runtimeClasspath dependencies.
+    shadow rootProject.project(':grpc-netty').configurations.runtimeClasspath.allDependencies.matching {
         it.group != 'io.netty'
     }
     signature (libraries.signature.java) {

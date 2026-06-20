@@ -75,7 +75,6 @@ include ":grpc-grpclb"
 include ":grpc-testing"
 include ":grpc-testing-proto"
 include ":grpc-interop-testing"
-include ":grpc-gae-interop-testing-jdk8"
 include ":grpc-all"
 include ":grpc-alts"
 include ":grpc-benchmarks"
@@ -112,7 +111,6 @@ project(':grpc-grpclb').projectDir = "$rootDir/grpclb" as File
 project(':grpc-testing').projectDir = "$rootDir/testing" as File
 project(':grpc-testing-proto').projectDir = "$rootDir/testing-proto" as File
 project(':grpc-interop-testing').projectDir = "$rootDir/interop-testing" as File
-project(':grpc-gae-interop-testing-jdk8').projectDir = "$rootDir/gae-interop-testing/gae-jdk8" as File
 project(':grpc-all').projectDir = "$rootDir/all" as File
 project(':grpc-alts').projectDir = "$rootDir/alts" as File
 project(':grpc-benchmarks').projectDir = "$rootDir/benchmarks" as File
@@ -138,6 +136,18 @@ if (settings.hasProperty('skipCodegen') && skipCodegen.toBoolean()) {
 } else {
     include ":grpc-compiler"
     project(':grpc-compiler').projectDir = "$rootDir/compiler" as File
+}
+
+// The gae-jdk8 interop-testing module applies the com.google.cloud.tools.appengine
+// plugin, whose latest release (2.8.7) still references org.gradle.api.plugins.WarPluginConvention,
+// a class removed in Gradle 9. There is no plugin version compatible with Gradle 9, so this
+// optional AppEngine deploy/interop module cannot be configured under the baseline. It is skipped
+// by default; opt back in with -PskipAppEngine=false once an AppEngine plugin supporting Gradle 9 exists.
+if (settings.hasProperty('skipAppEngine') && !skipAppEngine.toBoolean()) {
+    include ":grpc-gae-interop-testing-jdk8"
+    project(':grpc-gae-interop-testing-jdk8').projectDir = "$rootDir/gae-interop-testing/gae-jdk8" as File
+} else {
+    println '  * Skipping the gae-jdk8 AppEngine interop module (AppEngine plugin is incompatible with Gradle 9; set -PskipAppEngine=false to force-include)'
 }
 
 if (settings.hasProperty('skipAndroid') && skipAndroid.toBoolean()) {
